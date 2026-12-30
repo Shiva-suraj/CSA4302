@@ -1,0 +1,430 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Hotel Room Booking System</title>
+<style>
+* {
+    box-sizing: border-box;
+}
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background: #f2f5f9;
+}
+header {
+    background: #17365d;
+    color: white;
+    text-align: center;
+    padding: 22px;
+}
+nav {
+    background: #244e70;
+    text-align: center;
+    padding: 12px;
+}
+nav button {
+    background: white;
+    color: #17365d;
+    border: none;
+    padding: 10px 15px;
+    margin: 5px;
+    cursor: pointer;
+    border-radius: 5px;
+}
+.container {
+    background: white;
+    max-width: 850px;
+    margin: 25px auto;
+    padding: 25px;
+    border-radius: 10px;
+}
+input, select {
+    width: 95%;
+    padding: 11px;
+    margin: 8px 0;
+    border: 1px solid #bbb;
+    border-radius: 5px;
+}
+.action {
+    background: #17365d;
+    color: white;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin: 5px;
+}
+.room {
+    background: #eef2f7;
+    padding: 15px;
+    margin: 12px 0;
+    border-radius: 7px;
+}
+.hidden {
+    display: none;
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Grand Palace Hotel</h1>
+<p>Online Hotel Room Booking System</p>
+</header>
+
+<nav>
+<button onclick="show('home')">Home</button>
+<button onclick="show('register')">Register</button>
+<button onclick="show('login')">Login</button>
+<button onclick="show('rooms')">View Rooms</button>
+<button onclick="show('booking')">Book Room</button>
+<button onclick="show('history')">My Bookings</button>
+<button onclick="show('admin')">Admin</button>
+</nav>
+
+<div class="container" id="home">
+<h2>Welcome to Grand Palace Hotel</h2>
+<p>Enjoy a comfortable stay with affordable prices and excellent services.</p>
+<h3>Our Facilities</h3>
+<ul>
+<li>Free Wi-Fi</li>
+<li>Air Conditioning</li>
+<li>Restaurant</li>
+<li>24/7 Room Service</li>
+<li>Swimming Pool</li>
+</ul>
+<p>Contact: 9876543210</p>
+<p>Email: grandpalace@gmail.com</p>
+</div>
+
+<div class="container hidden" id="register">
+<h2>User Registration</h2>
+<input id="regName" placeholder="Enter Name">
+<input id="regEmail" placeholder="Enter Email">
+<input id="regPass" type="password" placeholder="Create Password">
+<button class="action" onclick="register()">Register</button>
+<p id="regMsg"></p>
+</div>
+
+<div class="container hidden" id="login">
+<h2>User Login</h2>
+<input id="loginEmail" placeholder="Enter Email">
+<input id="loginPass" type="password" placeholder="Enter Password">
+<button class="action" onclick="login()">Login</button>
+<button class="action" onclick="logout()">Logout</button>
+<p id="loginMsg"></p>
+</div>
+
+<div class="container hidden" id="rooms">
+<h2>Available Room Types</h2>
+<div id="roomList"></div>
+</div>
+
+<div class="container hidden" id="booking">
+<h2>Book a Hotel Room</h2>
+
+<label>Room Type</label>
+<select id="roomType">
+<option value="Single">Single Room</option>
+<option value="Double">Double Room</option>
+<option value="Deluxe">Deluxe Room</option>
+<option value="Suite">Suite Room</option>
+</select>
+
+<label>Check-in Date</label>
+<input type="date" id="checkin">
+
+<label>Check-out Date</label>
+<input type="date" id="checkout">
+
+<label>Number of Guests</label>
+<input type="number" id="guests" min="1" value="1">
+
+<button class="action" onclick="bookRoom()">Check Availability and Book</button>
+<p id="bookingMsg"></p>
+</div>
+
+<div class="container hidden" id="history">
+<h2>My Booking History</h2>
+<div id="historyList"></div>
+</div>
+
+<div class="container hidden" id="admin">
+<h2>Administrator Dashboard</h2>
+<p>Manage room quantity and prices.</p>
+<div id="adminList"></div>
+<h3>Modify Room Details</h3>
+<select id="adminType">
+<option>Single</option>
+<option>Double</option>
+<option>Deluxe</option>
+<option>Suite</option>
+</select>
+<input type="number" id="newPrice" placeholder="Enter new price">
+<input type="number" id="newQuantity" placeholder="Enter available quantity">
+<button class="action" onclick="updateRoom()">Update Room</button>
+<h3>All Customer Bookings</h3>
+<div id="allBookings"></div>
+</div>
+
+<script>
+let users = [];
+let currentUser = null;
+
+let rooms = [
+ {type:"Single",price:1500,quantity:5},
+ {type:"Double",price:2500,quantity:4},
+ {type:"Deluxe",price:3500,quantity:3},
+ {type:"Suite",price:5000,quantity:2}
+];
+
+let bookings = [];
+
+function show(id) {
+ document.querySelectorAll(".container").forEach(c=>{
+  c.classList.add("hidden");
+ });
+ document.getElementById(id).classList.remove("hidden");
+
+ displayRooms();
+ displayHistory();
+ displayAdmin();
+}
+
+function register() {
+ let name=document.getElementById("regName").value;
+ let email=document.getElementById("regEmail").value;
+ let pass=document.getElementById("regPass").value;
+
+ if(!name || !email || !pass) {
+  alert("Please fill all details");
+  return;
+ }
+
+ if(users.some(u=>u.email===email)) {
+  alert("Email already registered");
+  return;
+ }
+
+ users.push({name,email,pass});
+ document.getElementById("regMsg").innerText=
+ "Registration successful!";
+}
+
+function login() {
+ let email=document.getElementById("loginEmail").value;
+ let pass=document.getElementById("loginPass").value;
+
+ let user=users.find(u=>u.email===email && u.pass===pass);
+
+ if(user) {
+  currentUser=user.email;
+  document.getElementById("loginMsg").innerText=
+  "Welcome "+user.name;
+ } else {
+  document.getElementById("loginMsg").innerText=
+  "Invalid email or password";
+ }
+}
+
+function logout() {
+ currentUser=null;
+ document.getElementById("loginMsg").innerText="Logged out";
+}
+
+function displayRooms() {
+ let list=document.getElementById("roomList");
+ list.innerHTML="";
+
+ rooms.forEach(r=>{
+  list.innerHTML+=`
+  <div class="room">
+  <h3>${r.type} Room</h3>
+  Price: ₹${r.price} per night<br>
+  Available Rooms: ${r.quantity}
+  </div>`;
+ });
+}
+
+function bookRoom() {
+ if(!currentUser) {
+  alert("Please login first");
+  return;
+ }
+
+ let type=document.getElementById("roomType").value;
+ let checkin=document.getElementById("checkin").value;
+ let checkout=document.getElementById("checkout").value;
+ let guests=Number(document.getElementById("guests").value);
+
+ let start=new Date(checkin);
+ let end=new Date(checkout);
+ let today=new Date();
+ today.setHours(0,0,0,0);
+
+ if(!checkin || !checkout || start<today ||
+    end<=start || guests<1) {
+  alert("Enter valid booking details");
+  return;
+ }
+
+ let room=rooms.find(r=>r.type===type);
+
+ let overlapping=bookings.filter(b=>
+  b.type===type &&
+  b.status==="Confirmed" &&
+  start < new Date(b.checkout) &&
+  end > new Date(b.checkin)
+ ).length;
+
+ if(overlapping>=room.quantity) {
+  alert("No rooms available for these dates");
+  return;
+ }
+
+ let nights=Math.ceil((end-start)/(1000*60*60*24));
+ let total=room.price*nights;
+
+ let booking={
+  id:Date.now(),
+  user:currentUser,
+  type,
+  checkin,
+  checkout,
+  guests,
+  total,
+  status:"Confirmed"
+ };
+
+ bookings.push(booking);
+
+ document.getElementById("bookingMsg").innerHTML=
+ "Room booked successfully!<br>"+
+ "Booking ID: "+booking.id+
+ "<br>Total Amount: ₹"+total;
+
+ displayHistory();
+ displayAdmin();
+}
+
+function displayHistory() {
+ let list=document.getElementById("historyList");
+ list.innerHTML="";
+
+ if(!currentUser) {
+  list.innerHTML="Please login to view bookings.";
+  return;
+ }
+
+ let data=bookings.filter(b=>b.user===currentUser);
+
+ if(data.length===0) {
+  list.innerHTML="No bookings found.";
+  return;
+ }
+
+ data.forEach(b=>{
+  list.innerHTML+=`
+  <div class="room">
+  Booking ID: ${b.id}<br>
+  Room: ${b.type}<br>
+  Check-in: ${b.checkin}<br>
+  Check-out: ${b.checkout}<br>
+  Guests: ${b.guests}<br>
+  Amount: ₹${b.total}<br>
+  Status: ${b.status}<br>
+  <button class="action"
+  onclick="cancelBooking(${b.id})">Cancel Booking</button>
+  </div>`;
+ });
+}
+
+function cancelBooking(id) {
+ let b=bookings.find(x=>x.id===id);
+
+ if(!b || b.status!=="Confirmed") return;
+
+ let arrival=new Date(b.checkin);
+ let limit=new Date(arrival);
+ limit.setDate(limit.getDate()-3);
+
+ if(new Date()>=limit) {
+  alert("Cancellation is allowed only 3 days before arrival.");
+  return;
+ }
+
+ b.status="Cancelled";
+ alert("Booking cancelled successfully");
+ displayHistory();
+ displayAdmin();
+}
+
+function displayAdmin() {
+ let list=document.getElementById("adminList");
+ if(!list) return;
+
+ list.innerHTML="";
+
+ rooms.forEach(r=>{
+  list.innerHTML+=`
+  <div class="room">
+  ${r.type} Room<br>
+  Price: ₹${r.price}<br>
+  Quantity: ${r.quantity}
+  </div>`;
+ });
+
+ let all=document.getElementById("allBookings");
+ all.innerHTML="";
+
+ bookings.forEach(b=>{
+  all.innerHTML+=`
+  <div class="room">
+  Customer: ${b.user}<br>
+  Room: ${b.type}<br>
+  Date: ${b.checkin} to ${b.checkout}<br>
+  Status: ${b.status}
+  <button class="action"
+  onclick="adminCancel(${b.id})">Cancel</button>
+  </div>`;
+ });
+}
+
+function updateRoom() {
+ let type=document.getElementById("adminType").value;
+ let price=Number(document.getElementById("newPrice").value);
+ let quantity=Number(document.getElementById("newQuantity").value);
+
+ if(price<=0 || quantity<0 ||
+    !Number.isFinite(price) || !Number.isInteger(quantity) ||
+    document.getElementById("newPrice").value==="" ||
+    document.getElementById("newQuantity").value==="") {
+  alert("Enter valid price and quantity");
+  return;
+ }
+
+ let room=rooms.find(r=>r.type===type);
+ room.price=price;
+ room.quantity=quantity;
+
+ alert("Room details updated successfully");
+ displayRooms();
+ displayAdmin();
+}
+
+function adminCancel(id) {
+ let b=bookings.find(x=>x.id===id);
+ if(b) {
+  b.status="Cancelled by Admin";
+  displayAdmin();
+  displayHistory();
+ }
+}
+
+displayRooms();
+displayAdmin();
+</script>
+
+</body>
+</html>
